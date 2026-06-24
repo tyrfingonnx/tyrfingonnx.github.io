@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Model lineup</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fafaf8; --card:#fff; --text:#1a1a1a; --text-secondary:#5c5c5c; --text-muted:#9a9a9a;
+    --border:#e2e0dc; --accent:#c23a2e;
+    --live:#2d8a3a; --beta:#b7791f; --coming:#9a9a9a;
+    --font:'DM Sans',sans-serif; --mono:'DM Mono',monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased;line-height:1.5;padding:3rem 1.5rem 5rem}
+  .wrap{max-width:760px;margin:0 auto}
+  .back{display:inline-block;font-family:var(--mono);font-size:0.74rem;letter-spacing:0.04em;color:var(--text-secondary);background:none;border:none;cursor:pointer;padding:0;margin-bottom:1.6rem;transition:color 0.15s}
+  .back:hover{color:var(--accent)}
+  .eyebrow{font-family:var(--mono);font-size:0.72rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--accent);margin-bottom:0.7rem}
+  h1{font-size:clamp(1.5rem,3vw,2rem);font-weight:600;letter-spacing:-0.01em;margin-bottom:0.6rem}
+  .intro{font-size:0.98rem;color:var(--text-secondary);max-width:60ch;margin-bottom:2rem}
+  .updated{font-family:var(--mono);font-size:0.72rem;color:var(--text-muted);margin-bottom:1.5rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0.85rem}
+  .game{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.1rem 1.2rem}
+  .game-title{font-size:1rem;font-weight:600}
+  .empty,.error{color:var(--text-muted);font-size:0.9rem;padding:2rem 0}
+  .foot{margin-top:3rem;padding-top:1.5rem;border-top:1px solid var(--border);font-size:0.82rem;color:var(--text-muted);line-height:1.6}
+  .foot a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <button type="button" class="back" id="backlink">&larr; Back to Joyeuse</button>
+  <div class="eyebrow">Supported Games</div>
+  <h1>Out-of-the-box supported games.</h1>
+  <p class="intro">
+    Tyrfing maintains computer-vision models for the console titles below, available to
+    active Joyeuse subscribers. The lineup grows over time. If you have .onnx files for other
+    titles out of this list, you can load them locally.
+  </p>
+  <div class="updated" id="updated"></div>
+
+  <div class="grid" id="grid"><div class="empty">Loading the lineup&hellip;</div></div>
+
+  <div class="foot">
+    Maintained by Tyrfing. Models are provided to active subscribers through the Joyeuse loader.
+    
+    <br><a href="https://joyeuse.gg">Get Joyeuse &rarr;</a>
+  </div>
+</div>
+   
+<script>
+(function(){
+  var grid = document.getElementById('grid');
+  var updatedEl = document.getElementById('updated');
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  fetch('./games.json', { cache: 'no-store' })
+    .then(function(r){ if(!r.ok) throw new Error('http'); return r.json(); })
+    .then(function(data){
+      if (data && data.updated) updatedEl.textContent = 'Updated ' + data.updated;
+      var games = (data && data.games) || [];
+      if (!games.length){ grid.innerHTML = '<div class="empty">Lineup coming soon.</div>'; return; }
+      grid.innerHTML = games.map(function(g){
+        var title = (typeof g === 'string') ? g : ((g && g.title) || 'Untitled');
+        return '<div class="game"><div class="game-title">' + esc(title) + '</div></div>';
+      }).join('');
+    })
+    .catch(function(){ grid.innerHTML = '<div class="error">Couldn’t load the lineup. Try again shortly.</div>'; });
+})();
+</script>
+<script>
+  (function(){ var b = document.getElementById('backlink'); if (b) b.addEventListener('click', function(){ history.back(); }); })();
+</script>
+</body>
+</html>
